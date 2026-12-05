@@ -1,325 +1,180 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bengals Master Hub</title>
-    <style>
-        :root { --orange: #FB4F14; --black: #000000; --white: #ffffff; --gray: #f4f4f4; --correct: #27ae60; --wrong: #e74c3c; }
-        body { font-family: 'Arial Black', sans-serif; background: var(--black); color: var(--white); margin: 0; display: flex; justify-content: center; min-height: 100vh; }
-        
-        #app { background: var(--white); color: var(--black); width: 98%; max-width: 900px; margin-top: 10px; border-radius: 20px; border: 4px solid var(--orange); overflow: hidden; display: flex; flex-direction: column; margin-bottom: 40px; position: relative; }
-
-        /* MUSIC CONTROL */
-        #music-control { position: absolute; top: 85px; right: 15px; background: rgba(0,0,0,0.8); color: white; border: none; padding: 10px; border-radius: 50%; cursor: pointer; z-index: 1000; display: none; width: 45px; height: 45px; font-size: 1.2rem; }
-
-        /* TABS */
-        .tab-bar { display: flex; flex-wrap: wrap; background: #111; border-bottom: 4px solid var(--orange); }
-        .tab { flex: 1; min-width: 25%; padding: 15px 5px; text-align: center; color: white; cursor: pointer; font-size: 0.65rem; border-right: 1px solid #333; line-height: 1.2; display: flex; align-items: center; justify-content: center; }
-        .tab.active { background: var(--orange); font-weight: bold; }
-
-        .content { padding: 20px; text-align: center; }
-
-        /* CHOICES */
-        .choice-btn { 
-            display: block; width: 100%; padding: 16px; margin: 10px 0; 
-            background: #eeeeee; color: #000000 !important; border: 3px solid #cccccc; 
-            border-radius: 12px; font-weight: bold; cursor: pointer; text-align: left; font-size: 0.95rem; 
-        }
-        .correct { background: var(--correct) !important; color: white !important; }
-        .wrong { background: var(--wrong) !important; color: white !important; }
-        
-        .rationale { background: #fff3e0; padding: 15px; border-left: 6px solid var(--orange); margin: 15px 0; text-align: left; font-family: sans-serif; display: none; font-size: 0.95rem; color: #333; }
-        
-        .action-btn { background: var(--orange); color: white; width: 100%; padding: 20px; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 1.1rem; margin-top: 10px; }
-
-        /* HOST DASHBOARD */
-        .host-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; margin-top: 20px; }
-        .feed-box { background: #000; color: #00ff00; padding: 15px; border-radius: 10px; font-family: monospace; font-size: 0.75rem; height: 400px; overflow-y: auto; text-align: left; border: 2px solid #333; }
-        .rank-box { background: var(--gray); padding: 15px; border-radius: 10px; border: 1px solid #ccc; height: 400px; overflow-y: auto; color: black; }
-
-        input { width: 85%; padding: 15px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #ccc; font-size: 1rem; }
-
-        @media (max-width: 600px) {
-            .host-grid { grid-template-columns: 1fr; }
-            .tab { font-size: 0.55rem; min-width: 50%; border-bottom: 1px solid #333; }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bengals Arena | Agent Troubleshooting MCQ</title>
+<style>
+:root{--orange:#fb4f14;--ink:#191919;--paper:#fff;--muted:#59534e;font:16px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#141414;color:var(--ink);padding:22px 12px 48px}main{max-width:900px;margin:auto;background:var(--paper);border:3px solid var(--orange);border-radius:20px;overflow:hidden}header{background:#191919;color:white;padding:24px clamp(16px,5vw,38px);border-bottom:4px solid var(--orange)}header p{margin:0;color:#ff9a76;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:.82rem}h1{font-size:clamp(1.6rem,5vw,2.55rem);line-height:1.12;margin:6px 0 0}h2,h3,p{margin:0 0 12px}.content{padding:clamp(16px,5vw,36px)}[hidden]{display:none!important}nav{display:grid;grid-template-columns:repeat(4,1fr);background:#242424;gap:2px}nav button{border-radius:0;background:#242424;color:white;padding:11px 5px;font-size:.9rem}nav button[aria-pressed=true]{background:var(--orange);color:#151515}.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:12px}button,a.action{font:inherit;font-weight:750;border:1px solid transparent;cursor:pointer;border-radius:9px;padding:9px 13px;background:var(--orange);color:#151515;text-decoration:none}button.secondary,a.secondary{background:white;border-color:#d4cbc3;color:#292522}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #2a69ca;outline-offset:3px}label{display:block;font-weight:650;margin-top:14px}input{display:block;width:min(100%,390px);padding:9px;border:1px solid #aaa;border-radius:8px;font:inherit;margin-top:5px}.meta{color:var(--muted);font-weight:700;display:flex;justify-content:space-between;gap:12px}progress{width:100%;accent-color:#b13d15;margin:0 0 15px}.choice{display:block;width:100%;text-align:left;background:#f5f3f0;color:#181818;border:1px solid #d9d3cd;margin:8px 0;padding:13px 15px}.choice:not(:disabled):hover{background:#ffe8dc}.choice:disabled{opacity:1;cursor:default}.choice.correct{background:#dcf4e4;border-color:#348355}.choice.wrong{background:#fde6e1;border-color:#a53b2b}.rationale{background:#fff0e7;border-left:5px solid var(--orange);padding:14px;margin-top:14px}.rationale p:last-child{margin-bottom:0}.summary{font-size:1.3rem;font-weight:750}.results-list{padding-left:22px}.results-list li{margin:8px 0;overflow-wrap:anywhere}.muted{color:var(--muted)}details{margin-top:20px}summary{cursor:pointer;font-weight:750}@media(max-width:460px){nav{grid-template-columns:repeat(2,1fr)}}
+</style>
 </head>
 <body>
-
-<audio id="bg-music" loop><source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-17.mp3" type="audio/mpeg"></audio>
-
-<div id="app">
-    <button id="music-control" onclick="toggleMusic()">🔊</button>
-
-    <div class="tab-bar" id="tab-bar" style="display:none">
-        <div class="tab active" id="tab-domains" onclick="switchTab('domains')">DOMAIN<br>PROCESS</div>
-        <div class="tab" id="tab-inodes" onclick="switchTab('inodes')">INODES<br>PROCESS</div>
-      <div class="tab" id="tab-voc" onclick="switchTab('voc')">VOC &<br>INFOPOPS</div>
-      <div class="tab" id="tab-cpanel" onclick="switchTab('cpanel')">CPANEL<br>ACCESS</div>
-        <div class="tab" id="tab-auth" onclick="switchTab('auth')">AUTH<br>PROCESS</div>
-        <div class="tab" id="tab-escalation" onclick="switchTab('escalation')">ESCALATION<br>HANDLING</div>
-    </div>
-
-    <div class="content">
-        <div id="screen-entry">
-            <h1 style="color:var(--orange)">BENGALS ARENA</h1>
-            <input type="text" id="username" placeholder="Participant Name">
-            <button class="action-btn" onclick="startSession()">START SESSION</button>
-            <p style="margin-top:40px; font-size:0.7rem; color:#888; cursor:pointer" onclick="showHostLogin()">[ Host Access ]</p>
-        </div>
-
-        <div id="screen-host-login" style="display:none">
-            <h2>HOST LOGIN</h2>
-            <input type="password" id="h-pass" placeholder="Password">
-            <button class="action-btn" onclick="loginHost()">LOGIN</button>
-        </div>
-
-        <div id="screen-host-dash" style="display:none">
-            <h2 style="color:var(--orange)">COMMAND CENTER</h2>
-            <div class="host-grid">
-                <div><h4>Live Feed</h4><div id="host-feed" class="feed-box"></div></div>
-                <div><h4>Rankings</h4><div id="host-ranks" class="rank-box"></div></div>
-            </div>
-            <button onclick="resetDatabase()" style="background:#666; color:white; border:none; padding:10px; border-radius:5px; margin-top:10px; cursor:pointer;">WIPE DATA</button>
-            <button onclick="location.reload()">Logout</button>
-        </div>
-
-        <div id="screen-quiz" style="display:none">
-            <div id="q-meta" style="color:#888; font-size:0.75rem; text-align:left;"></div>
-            <h2 id="q-text" style="font-size:1.1rem;"></h2>
-            <div id="choices-container"></div>
-            <div id="rationale-box" class="rationale"><strong>RATIONALE:</strong> <span id="rationale-text"></span></div>
-            <button id="next-btn" class="action-btn" onclick="showLeaderboard()">CHECK SCORE</button>
-        </div>
-
-        <div id="screen-rank" style="display:none">
-            <h2 style="color:var(--orange)">LEADERBOARD</h2>
-            <div id="lb-list" style="background:#111; color:white; padding:15px; border-radius:10px; text-align:left;"></div>
-            <button class="action-btn" style="background:black" onclick="nextQuestion()">CONTINUE</button>
-        </div>
-    </div>
+<main>
+<header><p>Bengals Arena</p><h1>Agent Troubleshooting MCQ</h1></header>
+<nav id="tabs" aria-label="Quiz categories"></nav>
+<div class="content">
+<section id="entry">
+<h2>Choose your category</h2>
+<p>32 scenario-based questions. Each answer includes a rationale.</p>
+<form id="entry-form">
+<label for="player">Participant name <span class="muted">(optional)</span></label>
+<input id="player" maxlength="40" placeholder="Agent nickname">
+<div class="row"><button type="submit">Start category</button><button type="button" id="mixed" class="secondary">Start all 32 questions</button></div>
+</form>
+<details><summary>Host a live round</summary><p>Open a category in Quiz Room to create a room and get a join code.</p><div id="host-links" class="row"></div></details>
+</section>
+<section id="quiz" hidden>
+<div class="meta"><span id="question-meta"></span><span id="score"></span></div>
+<progress id="progress" aria-label="Questions answered"></progress>
+<h2 id="question" tabindex="-1"></h2>
+<div id="choices"></div>
+<div id="rationale" class="rationale" role="status" hidden></div>
+<div class="row"><button type="button" id="next" hidden>Next question</button><button type="button" id="back" class="secondary">Back to setup</button></div>
+</section>
+<section id="finish" hidden>
+<h2 id="finish-title" tabindex="-1">Round complete</h2>
+<p id="final-score" class="summary"></p>
+<div class="row"><button type="button" id="retry">Play again</button><button type="button" id="finish-back" class="secondary">Choose another category</button></div>
+<h3 style="margin-top:22px">Leaderboard on this browser</h3>
+<ol id="rankings" class="results-list"></ol>
+<p id="storage-status" class="muted" hidden>Score history is unavailable in this browser.</p>
+</section>
 </div>
-
+</main>
+<script id="question-bank" type="application/json">{"Domain": {"questions": [{"prompt": "A customer changed hosts but wants to keep their registrar. What should you check first?", "rationale": "A hosting change can often be handled by updating DNS.", "options": ["Whether the domain is in redemption", "Whether a Certified Offer is available", "Whether the registrant email should change", "Whether a DNS update can point to the new host"], "answer": 3}, {"prompt": "Which DNS record identifies incoming email servers?", "rationale": "MX records direct incoming email to the domain’s mail servers.", "options": ["CAA", "AAAA", "MX", "SRV"], "answer": 2}, {"prompt": "Which product redirects visitors who enter the source domain over HTTPS?", "rationale": "Secure Domain Forwarding includes HTTPS redirection and a certificate for the source domain.", "options": ["Domain Privacy + Protection", "Standard Domain Forwarding", "Secure Domain Forwarding", "Domain Management"], "answer": 2}, {"prompt": "Which email address receives a requested Network Solutions transfer code?", "rationale": "The Primary Contact can manage the request, but the code goes to the registrant email.", "options": ["The billing email in every case", "The domain registrant email", "The gaining registrar’s email", "The website contact email"], "answer": 1}, {"prompt": "What should a customer request from their gaining registrar for a supported .co.uk transfer?", "rationale": "Supported UK transfers use the gaining registrar’s IPS tag.", "options": ["Its MX priority", "Its SPF include value", "Its certificate serial number", "Its IPS tag"], "answer": 3}, {"prompt": "A domain is in redemption. What should an agent confirm before quoting recovery?", "rationale": "Restore eligibility and charges depend on domain status and extension.", "options": ["The available Certified Offer amount", "The new registrar’s transfer fee", "The standard renewal price alone", "Restore eligibility and applicable charges"], "answer": 3}, {"prompt": "A buyer wants to make an anonymous offer for a registered domain without a fixed-price listing. Which guide applies?", "rationale": "Certified Offer Service handles offers. Premium resale listings have fixed prices.", "options": ["Premium Resale Domains", "Certified Offer Service", "Domain Expiration Protection", "Secure Domain Forwarding"], "answer": 1}, {"prompt": "What does pendingTransfer indicate?", "rationale": "Check the existing transfer’s status before starting another action.", "options": ["A transfer request is already processing", "The authorization code has expired", "The domain is available to register", "The MX records are missing"], "answer": 0}], "host": "https://bengals-quiz-room.rinalyntupas.chatgpt.site/?manage=217d7e50-6832-4cc7-93a8-08cab4540099"}, "Account": {"questions": [{"prompt": "The customer needs to regain access, but there is no domain on the account. Which route applies?", "rationale": "The no-domain recovery path uses GSR → Change Forms.", "options": ["GSR → Change Forms", "Request Auth Code", "Domain Registrant Email Address Change", "Start Transfer In"], "answer": 0}, {"prompt": "The customer can sign in, but an updated primary email is missing from the account display. What should you do?", "rationale": "The hub routes this primary-email sync issue to an Escalation Ticket.", "options": ["Ask the customer to purchase another domain", "Use Domain Forwarding", "Start a new ACF just to refresh the display", "Create an Escalation Ticket"], "answer": 3}, {"prompt": "The previous ACF case is closed. What does the recovery guide say to do next?", "rationale": "A new ACF link starts a new case when the earlier case has closed.", "options": ["Change the domain’s MX records", "Ask the customer to reuse the closed case link", "Generate and send a new ACF link", "Submit a transfer to another registrar"], "answer": 2}, {"prompt": "The customer wants to change the email used for Account Manager sign-in. Which path applies?", "rationale": "Primary Email Address Change applies to the account login. A registrant email change addresses the domain’s WHOIS contact.", "options": ["Change IPS Tag", "Renewal Center", "Domain Registrant Email Address Change", "Primary Email Address Change (PER / PCR)"], "answer": 3}, {"prompt": "In PEGA, which fields help identify an account migrated into Network Solutions?", "rationale": "The migration reference lists Old Customer ID and Migrated From below Customer ID in Account Summary.", "options": ["Quota and Message Trace", "Transfer Status and Auth Code", "Old Customer ID and Migrated From", "Domain Lock and Auto-Renew"], "answer": 2}, {"prompt": "Which support channel should an agent use for a Sitelio customer?", "rationale": "Sitelio is one of the Builder brands routed to Chat Support, along with CTCT Builder, SiteBuilder, Sitey, and WebsiteBuilder.", "options": ["Certified Offer Service", "Chat Support", "The domain transfer queue", "The survey flow"], "answer": 1}, {"prompt": "Two accounts have different renewal schedules. Which schedule applies to products after the merge?", "rationale": "The kept account’s renewal schedule applies after the merge.", "options": ["The schedule of the removed account", "The schedule of the account the customer keeps", "The earlier expiration date for every product", "A new monthly schedule for all products"], "answer": 1}, {"prompt": "What must the requester do after submitting an organizational ACF?", "rationale": "The separate email verification must be completed before the request is reviewed.", "options": ["Open a second case for the same request", "Buy a new domain while waiting", "Submit an IPS tag change", "Complete verification through the separate ID Verification email"], "answer": 3}], "host": "https://bengals-quiz-room.rinalyntupas.chatgpt.site/?manage=431dfd71-7c15-4577-8de3-42e4c6f9178d"}, "Email": {"questions": [{"prompt": "A test message arrives in webmail but is missing in Outlook. What should the agent check next?", "rationale": "Webmail confirms the server received the message. Isolate the problem in the mail client.", "options": ["Whether the domain is being auctioned", "Outlook sync, rules, and client settings", "Whether the domain needs a transfer code", "Whether web forwarding is active"], "answer": 1}, {"prompt": "Which lookup tool does the receiving checklist specify for OXCloud?", "rationale": "The hub maps OXCloud to CMC, Roundcube or Standard Email to CSFE, and OX to PCP.", "options": ["PCP", "PEGA Transfer Status", "CMC", "CSFE"], "answer": 2}, {"prompt": "New messages appear briefly in webmail and then disappear. What is one relevant check?", "rationale": "POP clients can remove server copies. Also review filters and forwarding rules.", "options": ["Whether the SMTP port is set to 993", "Whether the website uses a CAA record", "Whether a POP client removes the server copy", "Whether the registrar changed its IPS tag"], "answer": 2}, {"prompt": "Which secure incoming port is listed for IMAP in the Network Solutions setup guide?", "rationale": "993 is the secure IMAP incoming port. The guide lists 995 for POP3 and 587 for outgoing SMTP.", "options": ["587", "465", "993", "995"], "answer": 2}, {"prompt": "Which authentication control checks whether a sending IP is authorized for the envelope sender domain?", "rationale": "SPF checks sending IP authorization against a DNS policy for the envelope sender domain.", "options": ["DKIM", "DMARC", "SPF", "IMAP"], "answer": 2}, {"prompt": "What does DMARC require to pass?", "rationale": "DMARC needs an aligned pass through SPF or DKIM.", "options": ["A passing SPF result regardless of the From domain", "Both POP and IMAP enabled", "At least one passing SPF or DKIM result that aligns with the visible From domain", "A DKIM key entered in the MX record"], "answer": 2}, {"prompt": "A Business Email user permanently deleted a message seven days ago. What should the agent check?", "rationale": "Business Email Lazy Expunge may recover eligible deleted mail within 14 days if the message is listed.", "options": ["Whether the customer qualifies for a Certified Offer", "Recover Deleted Items through Lazy Expunge", "Whether the domain needs a registrar transfer", "Whether the mailbox uses POP port 110"], "answer": 1}, {"prompt": "A Google Workspace temporary domain appears after a DNS move. What should the agent verify?", "rationale": "A DNS migration can remove the verification record. Check Google Admin and follow its verification prompts.", "options": ["The old registrar’s transfer authorization code", "The Cloud Mail Lazy Expunge setting", "The primary domain’s Google verification record at the authoritative DNS host", "The account’s domain forwarding fee"], "answer": 2}], "host": "https://bengals-quiz-room.rinalyntupas.chatgpt.site/?manage=969b0be8-5b28-453f-ad4c-0b608a0fdaaf"}, "Call Handling": {"questions": [{"prompt": "When should you use the official direct-routing survey spiel?", "rationale": "Deliver the approved wording just before the survey transfer.", "options": ["After a supervisor accepts the call", "During a hold", "Immediately before routing to the automated survey", "After the survey ends"], "answer": 2}, {"prompt": "After pressing the designated Survey Transfer button, what should you do?", "rationale": "The survey transfer protocol requires waiting for the carrier tone.", "options": ["Place the customer on hold", "Wait for the carrier tone before disconnecting", "Disconnect immediately", "Send a second transfer"], "answer": 1}, {"prompt": "Where should you log an agreed sales opportunity?", "rationale": "Confirm contact details, choose the correct lead type, and submit before dispositioning.", "options": ["Create Opportunity in CRM / PEGA before dispositioning", "In domain transfer status", "In the survey flow", "Only in personal notes"], "answer": 0}, {"prompt": "The customer still asks for a supervisor after applicable de-escalation steps. What should you do before transferring?", "rationale": "Give a reason, keep the hold within two minutes, and brief the supervisor on the case.", "options": ["Ask the customer to open an ACF", "Send the caller to the survey", "Put the customer on hold without notice", "Ask permission for a brief hold and brief the floor supervisor"], "answer": 3}, {"prompt": "When should you use the receiving-email outage announcement?", "rationale": "Use the script for a confirmed active incident and share only an officially published ETA.", "options": ["Only after the incident is resolved", "Whenever the customer uses a client", "When the active VOC confirms the incident", "Whenever one customer reports missing email"], "answer": 2}, {"prompt": "What should you communicate when following up on an open specialist case?", "rationale": "Check the case first and communicate the current status and next action.", "options": ["A new case number by default", "Verified status, case reference, and the next expected step", "That the issue is already resolved", "A guaranteed resolution time without checking"], "answer": 1}, {"prompt": "What should you compare for a multi-year renewal?", "rationale": "Use a like-for-like comparison and mention a price lock only when the offer includes it.", "options": ["A discount from another account", "Verified totals and coverage dates for equivalent terms", "An unapproved credit", "An assumed price freeze"], "answer": 1}, {"prompt": "How should you describe a free consultation that can lead to paid services?", "rationale": "Disclose possible service fees and confirm interest before booking.", "options": ["All services are automatically free", "The consultation is free and fees may apply if the customer chooses paid services", "The callback is booked regardless of consent", "The customer must enroll before hearing the terms"], "answer": 1}], "host": "https://bengals-quiz-room.rinalyntupas.chatgpt.site/?manage=bcb8c69e-170c-4a8f-ada4-1ea267ca4fd0"}}</script>
 <script>
-    const allQuizzes = {
-       voc: [
-            { q: "As of April 28, how many have Agentic AI?", o: ["50%", "75%", "100%"], c: 2, r: "It reached 100% on April 28." },
-            { q: "AI Drawer location?", o: ["Left side", "Top", "Right side"], c: 2, r: "Located on the right hand side." },
-            { q: "Which brand gets Apple Pay?", o: ["NetSol", "Web.com", "Register.com"], c: 0, r: "Specifically for NetSol." },
-            { q: "April SSL Discount code?", o: ["SSL30", "SSL0FF30", "SAVE30"], c: 1, r: "Code is SSL0FF30 (zero)." },
-            { q: "Agentic AI issues case ID?", o: ["VOC-111", "VOC-15117", "VOC-HELP"], c: 1, r: "Use VOC-15117." },
-            { q: "When was the “Stay Signed In” feature introduced?", o: ["Jan 1", "Feb 14", "March 19", "April 1"], c: 2, r: "The feature rollout date is March 19." },
-            { q: "What does the “Stay Signed In” feature allow?", o: ["Skip login permanently", "Stay logged in for 7 days", "Auto-change PW"], c: 1, r: "Users stay logged in for 7 days without re-entering credentials." },
-            { q: "Is the “Stay Signed In” feature mandatory?", o: ["Yes", "No, it is optional", "Admins only"], c: 1, r: "Users can choose whether to enable it." },
-            { q: "Hovering over “Stay Signed In” text shows what?", o: ["Nothing", "Logs out", "A security reminder"], c: 2, r: "Hovering shows guidance for safe usage." },
-            { q: "Best devices for “Stay Signed In”?", o: ["Public computers", "Shared devices", "Personal or trusted devices"], c: 2, r: "Recommended only for personal/trusted devices." }
-        ],
-        domains: [
-            { q: "Most common reason for domain expiration?", o: ["Server failure", "Non-renewal before expiration", "DNS misconfig", "Hacking"], c: 1, r: "Non-renewal is the primary cause mentioned." },
-            { q: "What can cause auto-renewal to fail?", o: ["Spelling", "Expired payment method", "Downtime", "Popularity"], c: 1, r: "Auto-renew fails if payment details are outdated." },
-            { q: "What happens to your website immediately after domain expiration?", o: ["It loads slower", "It redirects", "It becomes inaccessible", "It remains active"], c: 2, r: "Website downtime occurs immediately." },
-            { q: "What will users see when visiting an expired domain?", o: ["Blank page", "Error 404", "Parked page", "Login page"], c: 2, r: "Visitors usually see a parked/expired notice page." },
-            { q: "What happens to email services after domain expiration?", o: ["Incoming only", "Outgoing only", "Emails stop completely", "Delayed"], c: 2, r: "Both sending and receiving emails are interrupted." },
-            { q: "How long is the typical grace period?", o: ["1–10 days", "1–45 days", "30–60 days", "60–90 days"], c: 1, r: "Grace period is typically 1-45 days." },
-            { q: "During grace period, how can you renew your domain?", o: ["With a penalty fee", "At standard price", "Only via Support", "Not possible"], c: 1, r: "No additional fees during grace period." },
-            { q: "If not renewed during grace period?", o: ["Deleted", "It enters Redemption", "Auto-renewed", "Free"], c: 1, r: "This is the next lifecycle phase." },
-            { q: "What is required to recover a domain during Redemption?", o: ["Standard fee only", "No fee", "Redemption fee + renewal", "Hosting payment"], c: 2, r: "Both fees are required for recovery." },
-            { q: "What is the stated Redemption fee?", o: ["$35.99", "$50.00", "$99.00", "$120.00"], c: 2, r: "Explicitly stated as $99.00." },
-            { q: "What is the reinstatement fee mentioned?", o: ["$20.00", "$35.99", "$99.00", "$150.00"], c: 1, r: "A $35.99 reinstatement fee is required." },
-            { q: "When can a domain be bought by a third party?", o: ["Immediately", "7 days before", "As early as 30 days after", "After 1 year"], c: 2, r: "Available as early as 30 days post-expiration." },
-            { q: "What happens after Redemption if not recovered?", o: ["Permanently deleted", "It is auctioned off", "Owner gets back", "Inactive forever"], c: 1, r: "Auction occurs after Redemption period." },
-            { q: "What is one way to prevent domain expiration?", o: ["Disable auto-renew", "Ignore emails", "Keep billing updated", "Change name frequently"], c: 2, r: "Keeping billing info updated prevents failure." },
-            { q: "When are renewal reminders typically sent?", o: ["After expiration", "60 days before", "30/7/5 days schedule", "Every day"], c: 2, r: "Sent 30 and 7 days before, and 5 days after." }
-        ],
-        inodes: [
-            { q: "What does an inode represent?", o: ["Website traffic", "File storage size", "Individual files and directories", "Server uptime"], c: 2, r: "Inodes count each individual file and folder." },
-            { q: "High inode usage indicates:", o: ["Large file sizes", "Many files and folders", "High bandwidth", "High CPU usage"], c: 1, r: "High inode = high file count." },
-            { q: "Why is high inode usage a concern?", o: ["Increases speed", "Improves backups", "Degrades server performance", "Increases bandwidth"], c: 2, r: "Degrades performance and affects backups." },
-            { q: "What system is affected by excessive usage?", o: ["DNS system", "File system", "Billing system", "Email routing"], c: 1, r: "Inodes relate to the file structure." },
-            { q: "High inode counts mainly impact:", o: ["Domain registration", "Server performance and backups", "Email marketing", "SSL certificates"], c: 1, r: "Performance and backups are most affected." },
-            { q: "How are customers notified?", o: ["Phone calls", "Emails and system popups", "SMS alerts", "Billing invoices"], c: 1, r: "Primary methods are emails and system alerts." },
-            { q: "The purpose of inode notifications is to:", o: ["Force upgrades", "Suspend accounts", "Encourage cleanup", "Cancel services"], c: 2, r: "Proactive maintenance." },
-            { q: "Inode alerts are considered:", o: ["Suspension notices", "Advisory warnings", "Billing reminders", "Security threats"], c: 1, r: "Advisory/informational, not critical." },
-            { q: "When customers receive inode alerts, agents should:", o: ["Ignore the alert", "Close the case", "Review the ACOM case in Pega", "Upgrade the plan"], c: 2, r: "First step is reviewing the specific case." },
-            { q: "Are sites suspended for high inode usage?", o: ["Yes", "Sometimes", "No, it is not suspended"], c: 2, r: "Alerts are informational warnings." },
-            { q: "What should agents emphasize about alerts?", o: ["Mandatory upgrades", "Performance optimization notices", "Penalties", "Billing issues"], c: 1, r: "Framed as optimization for server health." },
-            { q: "Agents should guide customers toward:", o: ["Purchasing upgrades", "Ignoring the issue", "Actionable cleanup solutions", "Cancelling hosting"], c: 2, r: "Practical solutions like deleting files." },
-            { q: "What should agents NOT claim about inode limits?", o: ["They can be increased", "They are fixed", "They ensure fair usage", "They affect performance"], c: 0, r: "Limits cannot be increased." },
-            { q: "Why can inode limits NOT be increased?", o: ["Technical limitations", "Billing restrictions", "Fair resource allocation", "Lack of support"], c: 2, r: "Ensures shared server stability." },
-            { q: "What must agents do before assisting?", o: ["Upgrade plan", "Review ACOM case", "Contact billing", "Reset account"], c: 1, r: "ACOM case contains the usage data." },
-            { q: "Recommended solution for high inode usage?", o: ["Increase bandwidth", "Delete unused files", "Change domain", "Disable hosting"], c: 1, r: "Reducing file count is the only fix." },
-            { q: "What type of files should be removed?", o: ["Active system files", "Old emails and unused plugins", "SSL certificates", "DNS records"], c: 1, r: "Targets common 'junk' files." },
-            { q: "What is an alternative to deleting data?", o: ["Duplicate files", "Archive to cloud storage", "Rename files", "Compress images"], c: 1, r: "Offloading files to external storage." },
-            { q: "What is a cron job used for?", o: ["Sending emails", "Clearing temporary files automatically", "Backups only", "Domain renewal"], c: 1, r: "Automates regular cleanup tasks." },
-            { q: "Manual cleanup helps to:", o: ["Increase count", "Reduce inode usage", "Increase bandwidth", "Change plan"], c: 1, r: "Directly lowers the inode count." },
-            { q: "What inode count triggers special protocol?", o: ["100,000", "200,000", "300,000", "500,000"], c: 2, r: "300k is the threshold for specialized handling." },
-            { q: "Why deletion done offline at high levels?", o: ["Security", "FTP timeout issues", "Billing", "DNS errors"], c: 1, r: "High file counts crash FTP sessions." },
-            { q: "Required before agent deleting files?", o: ["Verbal approval", "Written consent via email", "Manager approval", "System confirmation"], c: 1, r: "Email confirmation is legally required." },
-            { q: "Agents must inform customers that deletions are:", o: ["Restorable", "Temporary", "Permanent and irreversible", "Archived automatically"], c: 2, r: "Crucial disclaimer." },
-            { q: "ACOM cases close automatically after:", o: ["24 hours", "7 days", "14 days", "30 days"], c: 2, r: "Standard closure timeline." },
-            { q: "If action needed after ACOM case closure:", o: ["Reopen it", "Ignore", "Create new offline E-case", "Manual call"], c: 2, r: "New E-case is required for offline teams." },
-            { q: "What must be in the new E-case?", o: ["Billing", "Original email content", "Password", "Domain info"], c: 1, r: "Includes the customer's written consent." },
-            { q: "Status for the new E-case?", o: ["Closed", "Open", "Pending Customer Reply", "Escalated"], c: 2, r: "Standard workflow status." },
-            { q: "Who collaborates to delete files?", o: ["Billing", "Sales", "Offline teams & sysadmins", "Marketing"], c: 2, r: "Backend technical teams." },
-            { q: "Overall goal of inode notifications?", o: ["Revenue", "Suspension", "Server health & avoiding interruptions", "Fewer customers"], c: 2, r: "Uptime and stability." }   
-        ],
-      cpanel: [
-            { q: "When was the emergency security update released?", o: ["March 19", "April 28", "May 1"], c: 1, r: "Released April 28." },
-            { q: "What issue triggered the update?", o: ["Billing", "Authentication vulnerability", "DNS failure"], c: 1, r: "Critical authentication vulnerability." },
-            { q: "Which systems are affected?", o: ["Shared only", "Domains only", "All supported cPanel versions"], c: 2, r: "Affects all supported versions." },
-            { q: "Which hosting types are impacted?", o: ["Shared only", "VPS and Dedicated", "Email only"], c: 1, r: "Specifically VPS and Dedicated hosting." },
-            { q: "What action was taken during patching?", o: ["Servers deleted", "Blocked cPanel access", "Billing suspended"], c: 1, r: "Access was temporarily blocked for security." },
-            { q: "When did cPanel stop supporting CentOS 6?", o: ["2019", "Nov 2020", "2022"], c: 1, r: "Support ended November 2020." },
-            { q: "Main risk of CentOS 6?", o: ["Slow", "Unsupported/Vulnerable", "Billing errors"], c: 1, r: "Highly exposed to vulnerabilities." },
-            { q: "Port for cPanel HTTPS?", o: ["2082", "2083", "2095"], c: 1, r: "Port 2083 is used for HTTPS cPanel." },
-            { q: "Port for WHM HTTPS?", o: ["2087", "2086", "2096"], c: 0, r: "Port 2087 is used for HTTPS WHM." },
-            { q: "Service using port 2095?", o: ["WHM", "Webmail (HTTP)", "WebDisk"], c: 1, r: "Port 2095 is Webmail (HTTP)." },
-            { q: "What remains operational during restrictions?", o: ["cPanel", "Websites/Email delivery", "Only DNS"], c: 1, r: "Websites and email stay functional." },
-            { q: "Recommended remediation if compromised?", o: ["Restart", "Delete domain", "Rebuild server & restore"], c: 2, r: "Rebuilding from a clean backup is best." },
-            { q: "Tracking code for this cPanel issue?", o: ["VOC-111", "VOC-15286", "CASE-2024"], c: 1, r: "Use VOC-15286." },
-            { q: "What happens after patching ends?", o: ["Servers deleted", "Access restored", "Hosting downgraded"], c: 1, r: "Customers can reaccess cPanel." },
-            { q: "Migrate to supported OS is solution for?", o: ["New users", "CentOS 6 users", "Dedicated only"], c: 1, r: "Only fix for old OS users." },
-            { q: "Indicator of affected customer?", o: ["New plan", "No cPanel access + Old OS", "Domain expired"], c: 1, r: "Key signature of the issue." },
-            { q: "Why was access blocked?", o: ["Costs", "Apply patches safely", "Password change"], c: 1, r: "To apply security fixes without interference." },
-            { q: " cPanel Stopped supporting CentOS 6 when?", o: ["Nov 2010", "Nov 2015", "Nov 2020"], c: 2, r: "November 2020." },
-            { q: "What status for compromised server help?", o: ["Open", "Closed", "Rebuild & Restore"], c: 2, r: "Proper technical path." },
-            { q: "Showing empathy is for?", o: ["Only Sales", "When customers report issues", "Never"], c: 1, r: "Standard support behavior." }
-        ],
-        auth: [
-            { q: "Primary purpose of authentication?", o: ["Increase sales", "Verify identity and maintain security", "Reduce time", "Promote products"], c: 1, r: "Goal is identity verification and security." },
-            { q: "When should authentication be performed?", o: ["After resolving", "End of call", "At the beginning before any assistance", "Only if requested"], c: 2, r: "Must be done at the start before any assistance." },
-            { q: "What if a customer cannot be authenticated?", o: ["Give details", "End call", "Provide only general guidance", "Reset password"], c: 2, r: "Only general info is allowed without authentication." },
-            { q: "Invalid for standard Jarvis accounts?", o: ["OTP", "PIN", "Security Questions", "IVR"], c: 2, r: "Security Questions were explicitly removed." },
-            { q: "PIN attempts allowed?", o: ["1", "2", "3", "Unlimited"], c: 2, r: "Maximum of 3 attempts allowed for PIN." },
-            { q: "OTP attempts allowed?", o: ["1", "2", "3", "5"], c: 2, r: "Maximum of 3 attempts allowed for OTP." },
-            { q: "Secret Word (Hermes) attempts?", o: ["1", "2", "3", "Unlimited"], c: 0, r: "Only 1 attempt is allowed for Secret Word." },
-            { q: "Secret Word requirement?", o: ["Partial OK", "First letter", "Exact match is required", "Case insensitive"], c: 2, r: "Exact match is required for Secret Word." },
-            { q: "When is re-auth NOT required?", o: ["Customer insists", "Successful IVR authentication", "Angry customer", "Simple issue"], c: 1, r: "Successful IVR auth means no re-auth is needed." },
-            { q: "NEVER disclose to customers?", o: ["WHOIS info", "KB links", "Passwords or User ID", "Public DNS"], c: 2, r: "Strictly prohibited from sharing passwords or IDs." },
-            { q: "Required in every interaction?", o: ["Address", "Full Name (First/Last)", "Billing history", "Password"], c: 1, r: "Full name is mandatory for every call." },
-            { q: "Do this BEFORE account changes:", o: ["Ask issue", "Authenticate customer", "Check billing", "Send email"], c: 1, r: "Authentication must precede any account change." },
-            { q: "If suspect social engineering:", o: ["Ignore", "Continue", "Inform manager immediately", "Limited access"], c: 2, r: "Managers must be informed of security risks." },
-            { q: "Allowed without authentication?", o: ["Email change", "Sharing WHOIS/Public info", "Reset password", "Update billing"], c: 1, r: "Public information does not require authentication." },
-            { q: "Policy regarding email/phone updates?", o: ["Update manually", "Ignore", "Direct to Account Manager", "Escalate"], c: 2, r: "Direct customers to self-serve." },
-            { q: "Handling multiple accounts?", o: ["Auth once", "Auth each separately", "Skip auth", "Verify main"], c: 1, r: "Each account must be authenticated separately." },
-            { q: "Policy regarding email disclosure?", o: ["Full email OK", "Never reference", "Only domain/provider may be shared", "Username"], c: 2, r: "Never share the full email." },
-            { q: "No access to email on file?", o: ["Reset it", "Give password", "Direct to PER/CER/Ownership process", "Ignore"], c: 2, r: "Direct to the ownership recovery process." },
-            { q: "Process renewal without authentication?", o: ["Name only", "Last 4 of card + Exp Date", "Full card #", "Email confirm"], c: 1, r: "Exception allows renewal with card details." },
-            { q: "Fraud inquiries need:", o: ["Full card #", "Password", "First and last 4 of card", "Username"], c: 2, r: "Specific details are needed for fraud." }
-        ],
-        escalation: [
-            { q: "NEVER do this on supervisor request:", o: ["Delay", "Deny", "Escalate", "Ask questions"], c: 1, r: "Policy states NEVER deny a supervisor request." },
-            { q: "FIRST step when customer requests supervisor?", o: ["Transfer", "Ignore", "De-escalate and attempt to assist", "End call"], c: 2, r: "First step is to try resolving the issue first." },
-            { q: "Purpose of de-escalation?", o: ["Delay", "Build trust and resolve", "Avoid work", "Reduce load"], c: 1, r: "Goal is to build trust and resolve the issue." },
-            { q: "If de-escalation fails?", o: ["Disconnect", "Ignore", "Offer supervisor immediately", "Restart"], c: 2, r: "Must escalate if customer insists." },
-            { q: "Main goal in CS interactions?", o: ["Reduce time", "Sales", "Resolve concern in one interaction", "Escalate"], c: 2, r: "Resolve concerns in one interaction is the priority." },
-            { q: "Considered an escalation risk?", o: ["Refund", "Threatening social media posts", "Basic questions"], c: 1, r: "Social media threats are a major risk." },
-            { q: "Threaten BBB/reviews. Agent should?", o: ["Ignore", "Argue", "Show empathy and understand concern", "Transfer"], c: 2, r: "Empathy is the required first response." },
-            { q: "Correct approach for escalation risks?", o: ["Rush", "Slow down & ask to assist", "Transfer", "End"], c: 1, r: "Helps regain control of the call." },
-            { q: "Agents should NEVER do what?", o: ["Empathy", "Disconnect call/chat", "Offer help", "Notes"], c: 1, r: "Disconnecting is prohibited." },
-            { q: "Information NEVER shared?", o: ["WHOIS", "Internal emails/employee info", "KB links"], c: 1, r: "Confidential internal info must not be shared." },
-            { q: "Define 'irate' customer:", o: ["Calm", "Personal attack", "Angry/dissatisfied with situation", "Threats"], c: 2, r: "Dissatisfied with situation defines irate." },
-            { q: "Define 'verbally abusive':", o: ["Complains", "Insults/derogatory remarks", "Supervisor ask"], c: 1, r: "Insults define abusive behavior." },
-            { q: "Define 'threatening' customer:", o: ["Escalation", "Review", "Threats of harm or attack", "Profanity"], c: 2, r: "Threats of harm define a threatening customer." },
-            { q: "Three key steps in de-escalation?", o: ["Ignore, Transfer", "Acknowledge, reassure, advocate", "Ask, answer"], c: 1, r: "Core steps: Acknowledge, Reassure, Advocate." },
-            { q: "Warnings for abusive customer?", o: ["1", "2", "3", "Unlimited"], c: 2, r: "Policy requires 3-step warning process." },
-            { q: "After third abusive behavior?", o: ["Disconnect", "Continue", "Transfer to supervisor", "Ignore"], c: 2, r: "After 3rd warning, escalate." },
-            { q: "Before supervisor transfer:", o: ["End call", "Notate interaction properly", "Reset"], c: 1, r: "Detailed notes are mandatory." },
-            { q: "Threaten an attack?", o: ["Argue", "Ignore", "Hold & contact supervisor immediately"], c: 2, r: "Immediate escalation is required." },
-            { q: "What NOT to do with threat?", o: ["Take seriously", "Notify boss", "Engage in discussion about threat"], c: 2, r: "Do not engage with the details of the threat." },
-            { q: "Documentation required?", o: ["Optional", "None", "Detailed notes in the ticket", "Supervisor only"], c: 2, r: "Documentation is mandatory." }
-        ]
-    };
+const byId = id => document.getElementById(id);
+const bank = JSON.parse(byId("question-bank").textContent);
+const ranksKey = "bengals-troubleshooting-arena-v1";
+const tabs = byId("tabs");
+const letters = "ABCD";
+let category = Object.keys(bank)[0];
+let round;
+const localScores = new Map();
 
-    const DATABASE_URL = "https://script.google.com/macros/s/AKfycbxWp_DUQbQLigctU3cXXl-ylznr5sVVv7sTYvY8S4Y3TjV3KVvx9GjjGCStCTMdLVaTJg/exec"; 
-    const HOST_KEY = "BengalsHost";
-    const audio = document.getElementById('bg-music');
-    let curTab = 'domains'; let curIdx = 0; let score = 0; let uName = "";
+function show(screen) {
+  for (const id of ["entry","quiz","finish"]) byId(id).hidden = id !== screen;
+  tabs.hidden = screen !== "entry";
+}
 
-    function toggleMusic() { 
-        if (audio.paused) { audio.play(); document.getElementById('music-control').innerText = "🔊"; } 
-        else { audio.pause(); document.getElementById('music-control').innerText = "🔇"; } 
-    }
+for (const [name,data] of Object.entries(bank)) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = name;
+  button.setAttribute("aria-pressed",String(category === name));
+  button.addEventListener("click", () => {
+    category = name;
+    for (const tab of tabs.children) tab.setAttribute("aria-pressed",String(tab === button));
+  });
+  tabs.append(button);
+  const link = document.createElement("a");
+  link.className = "action secondary";
+  link.href = data.host;
+  link.textContent = name;
+  byId("host-links").append(link);
+}
 
-    function startSession() {
-        uName = document.getElementById('username').value.trim();
-        if(!uName) return alert("Enter Name");
-        audio.volume = 0.2; audio.play(); document.getElementById('music-control').style.display='block';
-        document.getElementById('screen-entry').style.display='none';
-        document.getElementById('tab-bar').style.display='flex';
-        switchTab('domains');
-    }
+function shuffled(items) {
+  const result = [...items];
+  for (let i = result.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i+1));
+    [result[i],result[j]] = [result[j],result[i]];
+  }
+  return result;
+}
 
-    function switchTab(t) {
-        curTab = t; curIdx = 0; score = 0;
-        document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
-        document.getElementById('tab-'+t).classList.add('active');
-        document.getElementById('screen-rank').style.display = 'none';
-        document.getElementById('screen-quiz').style.display = 'block';
-        loadQuestion();
-    }
+function start(mixed) {
+  const names = mixed ? Object.keys(bank) : [category];
+  const questions = names.flatMap(name => bank[name].questions.map(item => ({...item,category:name})));
+  round = {mixed, key:mixed ? "All categories" : category, questions:shuffled(questions), index:0, score:0,
+    name:byId("player").value.trim() || "Agent", answered:false};
+  show("quiz");
+  renderQuestion();
+}
 
-    function loadQuestion() {
-        const d = allQuizzes[curTab][curIdx];
-        document.getElementById('q-meta').innerText = `${curTab.toUpperCase()} | QUESTION ${curIdx + 1} OF ${allQuizzes[curTab].length}`;
-        document.getElementById('q-text').innerText = d.q;
-        document.getElementById('rationale-box').style.display = 'none';
-        document.getElementById('next-btn').style.display = 'none';
-        const b = document.getElementById('choices-container'); b.innerHTML = '';
-        d.o.forEach((opt, i) => {
-            const btn = document.createElement('button'); btn.className = 'choice-btn'; btn.innerText = opt;
-            btn.onclick = () => selectChoice(i);
-            b.appendChild(btn);
-        });
-    }
+function renderQuestion() {
+  const item = round.questions[round.index];
+  round.answered = false;
+  byId("question-meta").textContent = item.category + " · " + (round.index+1) + " / " + round.questions.length;
+  byId("score").textContent = "Score " + round.score;
+  byId("progress").max = round.questions.length;
+  byId("progress").value = round.index;
+  byId("question").textContent = item.prompt;
+  byId("rationale").hidden = true;
+  byId("next").hidden = true;
+  const choices = byId("choices");
+  choices.replaceChildren();
+  shuffled(item.options.map((value,index) => ({value,correct:index === item.answer}))).forEach((option,index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "choice";
+    button.textContent = letters[index] + ". " + option.value;
+    button.dataset.correct = String(option.correct);
+    button.addEventListener("click", () => answer(button,option.correct,item));
+    choices.append(button);
+  });
+  byId("question").focus();
+}
 
-    function selectChoice(idx) {
-        const d = allQuizzes[curTab][curIdx];
-        const isCorrect = (idx === d.c);
-        const btns = document.querySelectorAll('.choice-btn');
-        btns.forEach(x => x.disabled = true);
-        if(isCorrect) { 
-            btns[idx].classList.add('correct'); 
-            score += 100; 
-        } else { 
-            btns[idx].classList.add('wrong'); 
-            btns[d.c].classList.add('correct'); 
-        }
-        document.getElementById('rationale-text').innerText = d.r;
-        document.getElementById('rationale-box').style.display = 'block';
-        document.getElementById('next-btn').style.display = 'block';
-        
-        fetch(DATABASE_URL, { 
-            method: 'POST', 
-            mode: 'no-cors', 
-            body: JSON.stringify({ name: uName, score: score, qText: d.q, isCorrect: isCorrect, topic: curTab }) 
-        });
-    }
+function answer(selected,correct,item) {
+  if (round.answered) return;
+  round.answered = true;
+  if (correct) round.score++;
+  for (const button of byId("choices").children) {
+    button.disabled = true;
+    if (button.dataset.correct === "true") button.classList.add("correct");
+    else if (button === selected) button.classList.add("wrong");
+  }
+  byId("score").textContent = "Score " + round.score;
+  byId("progress").value = round.index+1;
+  const rationale = byId("rationale");
+  const heading = document.createElement("strong");
+  heading.textContent = correct ? "Correct" : "Correct answer: " + item.options[item.answer];
+  const detail = document.createElement("p");
+  detail.textContent = item.rationale;
+  rationale.hidden = false;
+  rationale.replaceChildren(heading,detail);
+  const next = byId("next");
+  next.textContent = round.index+1 === round.questions.length ? "Check score" : "Next question";
+  next.hidden = false;
+  next.focus();
+}
 
-    function showLeaderboard() {
-        document.getElementById('screen-quiz').style.display = 'none';
-        document.getElementById('screen-rank').style.display = 'block';
-        fetch(DATABASE_URL).then(r => r.json()).then(data => {
-            let h = ""; data.slice(0,5).forEach((p, i) => { h += `<div style="display:flex; justify-content:space-between; padding:8px; ${p.name === uName ? 'color:orange; font-weight:bold;':''}"><span>${i+1}. ${p.name}</span><span>${p.score}</span></div>`; });
-            document.getElementById('lb-list').innerHTML = h;
-        });
-    }
+function finish() {
+  show("finish");
+  const total = round.questions.length;
+  byId("final-score").textContent = round.name + " · " + round.key + " · " + round.score + " / " + total + " (" + Math.round(100*round.score/total) + "%)";
+  let scores = localScores.get(round.key) || [];
+  let persisted = true;
+  try {
+    const fromStorage = JSON.parse(localStorage.getItem(ranksKey+":"+round.key) || "[]");
+    if (Array.isArray(fromStorage)) scores = fromStorage;
+  } catch { persisted = false; }
+  const record = {name:round.name,score:round.score,total};
+  scores = [...scores,record].sort((a,b) => b.score-a.score).slice(0,10);
+  localScores.set(round.key,scores);
+  try { localStorage.setItem(ranksKey+":"+round.key,JSON.stringify(scores)); }
+  catch { persisted = false; }
+  byId("storage-status").hidden = persisted;
+  byId("rankings").replaceChildren(...scores.map(entry => {
+    const li = document.createElement("li");
+    li.textContent = entry.name + " · " + entry.score + " / " + entry.total;
+    return li;
+  }));
+  byId("finish-title").focus();
+}
 
-    function nextQuestion() {
-        curIdx++; 
-        if(curIdx < allQuizzes[curTab].length) {
-            document.getElementById('screen-rank').style.display = 'none';
-            document.getElementById('screen-quiz').style.display = 'block';
-            loadQuestion();
-        } else { alert("Topic complete! Try another tab."); }
-    }
-
-    function showHostLogin() { document.getElementById('screen-entry').style.display='none'; document.getElementById('screen-host-login').style.display='block'; }
-    function loginHost() { if(document.getElementById('h-pass').value === HOST_KEY) { audio.volume=0.2; audio.play(); document.getElementById('screen-host-login').style.display='none'; document.getElementById('screen-host-dash').style.display='block'; setInterval(syncHost, 3000); } else { alert("Wrong Key"); } }
-    function syncHost() { fetch(DATABASE_URL).then(r => r.json()).then(data => { let rH = ""; let fH = ""; data.forEach((p, i) => { rH += `<div style="font-size:0.8rem; border-bottom:1px solid #ccc; padding:5px;">${i+1}. ${p.name} - <b>${p.score}</b></div>`; fH = `<div style="margin-bottom:8px; border-bottom:1px solid #222;">[${p.topic.toUpperCase()}] <b>${p.name}:</b> ${p.lastAction}</div>` + fH; }); document.getElementById('host-ranks').innerHTML = rH; document.getElementById('host-feed').innerHTML = fH; }); }
-    function resetDatabase() { if(confirm("Wipe all data?")) fetch(DATABASE_URL, { method:'POST', mode:'no-cors', body:JSON.stringify({command:"RESET_ALL"}) }); }
+byId("entry-form").addEventListener("submit",event => {event.preventDefault();start(false);});
+byId("mixed").addEventListener("click",() => start(true));
+byId("next").addEventListener("click",() => {
+  if (!round.answered) return;
+  round.index++;
+  if (round.index === round.questions.length) finish();
+  else renderQuestion();
+});
+byId("retry").addEventListener("click",() => start(round.mixed));
+for (const id of ["back","finish-back"]) byId(id).addEventListener("click",() => {show("entry");byId("player").focus();});
 </script>
 </body>
 </html>
