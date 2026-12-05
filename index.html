@@ -8,6 +8,7 @@
 :root{--orange:#fb4f14;--ink:#191919;--paper:#fff;--muted:#59534e;font:16px/1.5 system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;background:#141414;color:var(--ink);padding:22px 12px 48px}main{max-width:900px;margin:auto;background:var(--paper);border:3px solid var(--orange);border-radius:20px;overflow:hidden}header{background:#191919;color:white;padding:24px clamp(16px,5vw,38px);border-bottom:4px solid var(--orange)}header p{margin:0;color:#ff9a76;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:.82rem}h1{font-size:clamp(1.6rem,5vw,2.55rem);line-height:1.12;margin:6px 0 0}h2,h3,p{margin:0 0 12px}.content{padding:clamp(16px,5vw,36px)}[hidden]{display:none!important}nav{display:grid;grid-template-columns:repeat(4,1fr);background:#242424;gap:2px}nav button{border-radius:0;background:#242424;color:white;padding:11px 5px;font-size:.9rem}nav button[aria-pressed=true]{background:var(--orange);color:#151515}.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:12px}button,a.action{font:inherit;font-weight:750;border:1px solid transparent;cursor:pointer;border-radius:9px;padding:9px 13px;background:var(--orange);color:#151515;text-decoration:none}button.secondary,a.secondary{background:white;border-color:#d4cbc3;color:#292522}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #2a69ca;outline-offset:3px}label{display:block;font-weight:650;margin-top:14px}input{display:block;width:min(100%,390px);padding:9px;border:1px solid #aaa;border-radius:8px;font:inherit;margin-top:5px}.meta{color:var(--muted);font-weight:700;display:flex;justify-content:space-between;gap:12px}progress{width:100%;accent-color:#b13d15;margin:0 0 15px}.choice{display:block;width:100%;text-align:left;background:#f5f3f0;color:#181818;border:1px solid #d9d3cd;margin:8px 0;padding:13px 15px}.choice:not(:disabled):hover{background:#ffe8dc}.choice:disabled{opacity:1;cursor:default}.choice.correct{background:#dcf4e4;border-color:#348355}.choice.wrong{background:#fde6e1;border-color:#a53b2b}.rationale{background:#fff0e7;border-left:5px solid var(--orange);padding:14px;margin-top:14px}.rationale p:last-child{margin-bottom:0}.summary{font-size:1.3rem;font-weight:750}.results-list{padding-left:22px}.results-list li{margin:8px 0;overflow-wrap:anywhere}.muted{color:var(--muted)}details{margin-top:20px}summary{cursor:pointer;font-weight:750}@media(max-width:460px){nav{grid-template-columns:repeat(2,1fr)}}
 .sound-controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:13px}.sound-controls label{margin:0;display:flex;align-items:center;gap:8px}.sound-controls input{width:110px;margin:0;padding:0;accent-color:var(--orange)}.celebrate{animation:finish-pop .45s ease both}@keyframes finish-pop{50%{transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){.celebrate{animation:none}}
+#roster{border:1px solid #d4cbc3;border-radius:12px;padding:10px 12px;margin:16px 0 8px}#roster legend{font-weight:750}.player-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}.player-grid button{font-size:.9rem;text-align:left}.player-grid button[aria-pressed=true]{border-color:#9d2e09;background:#ffe8dc}button:disabled{cursor:default;opacity:.55}#player-progress{padding:12px;background:#f7f4f1;border-radius:10px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -27,9 +28,14 @@
 <label for="meeting-date">Meeting date</label>
 <input id="meeting-date" type="date" required>
 <p id="week-label" class="muted" role="status"></p>
-<label for="player">Participant name <span class="muted">(optional)</span></label>
-<input id="player" maxlength="40" placeholder="Agent nickname">
-<div class="row"><button type="submit">Start category</button><button type="button" id="mixed" class="secondary">Start all 60 weekly questions</button></div>
+<fieldset id="roster"><legend>Choose your player name</legend><div id="player-names" class="player-grid"></div></fieldset>
+<p id="player-status" role="status"></p>
+<section id="player-progress" hidden aria-labelledby="player-progress-title">
+<h3 id="player-progress-title">Previous practice games</h3>
+<p id="player-progress-summary" class="muted"></p>
+<ol id="player-history" class="results-list"></ol>
+</section>
+<div class="row"><button id="start-category" type="submit" disabled>Start category</button><button type="button" id="mixed" class="secondary" disabled>Start all 60 weekly questions</button></div>
 </form>
 <details><summary>Host a live round</summary><p>Open a category in Quiz Room to create a room and get a join code.</p><div id="host-links" class="row"></div><p class="muted">Read the prize announcement before starting. Use one live room’s final leaderboard to determine prizes and confirm any ties as a team.</p></details>
 </section>
@@ -96,6 +102,77 @@ const letters = "ABCD";
 let category = Object.keys(bank)[0];
 let round;
 const localScores = new Map();
+const roster = ["Boris Dabandan","Brylle Omeres","Chad Gentica","Dave Puno","Edden-Mae Judilla",
+  "Ivan Azcuna","Jake Versoza","Jay Sumayang","Jera Bargamento","Carlo Baynosa","Rinalyn Tupas","Princess Babe Zamboanganon"];
+const playerNames = byId("player-names");
+const attemptsKey = "bengals-weekly-attempts-v1";
+const sessionAttempts = new Map();
+let selectedPlayer = "";
+
+function readAttempts(name) {
+  const persisted = JSON.parse(localStorage.getItem(attemptsKey+":"+name) || "[]");
+  return Array.isArray(persisted) ? persisted : [];
+}
+
+function selectPlayer(name) {
+  selectedPlayer = name;
+  for (const button of playerNames.children) button.setAttribute("aria-pressed",String(button.textContent === name));
+  byId("player-status").textContent = "Playing as " + name;
+  byId("start-category").disabled = false;
+  byId("mixed").disabled = false;
+  const history = byId("player-history");
+  history.replaceChildren();
+  byId("player-progress").hidden = false;
+  let attempts;
+  try { attempts = [...(sessionAttempts.get(name) || []),...readAttempts(name)]; }
+  catch { attempts = sessionAttempts.get(name) || []; }
+  const trackedWeeks = new Set(attempts.map(record => record.week+":"+record.category));
+  try {
+    const prefix = ranksKey+":";
+    const priorBest = [];
+    for (let i=0; i<localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key?.startsWith(prefix)) continue;
+      const [week,category] = key.slice(prefix.length).split(":");
+      if (trackedWeeks.has(week+":"+category)) continue;
+      const scores = JSON.parse(localStorage.getItem(key) || "[]");
+      const best = Array.isArray(scores) && scores.find(record => record.name?.toLowerCase() === name.toLowerCase());
+      if (best) priorBest.push({week,category,score:best.score,total:best.total,legacy:true});
+    }
+    attempts = [...attempts,...priorBest.sort((a,b) => b.week.localeCompare(a.week))];
+  } catch {}
+  const summary = byId("player-progress-summary");
+  if (!attempts.length) { summary.textContent = "No saved results for this player on this browser yet."; return; }
+  const latest = attempts[0];
+  const bestPercent = Math.max(...attempts.map(attempt => Math.round(100*attempt.score/attempt.total)));
+  summary.textContent = "Latest recorded score " + latest.score + "/" + latest.total + " · Best score " + bestPercent + "%";
+  for (const record of attempts.slice(0,12)) {
+    const item = document.createElement("li");
+    item.textContent = record.category + " · Week of " + record.week + " · " + record.score + "/" + record.total + (record.legacy ? " (previous best)" : "");
+    history.append(item);
+  }
+}
+
+for (const name of roster) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "secondary";
+  button.textContent = name;
+  button.setAttribute("aria-pressed","false");
+  button.addEventListener("click",() => selectPlayer(name));
+  playerNames.append(button);
+}
+
+function saveAttempt() {
+  const entry = {week:round.monday,category:round.key,score:round.score,total:round.questions.length};
+  try {
+    const records = [...(sessionAttempts.get(round.name) || []),...readAttempts(round.name)];
+    localStorage.setItem(attemptsKey+":"+round.name,JSON.stringify([entry,...records].slice(0,100)));
+    sessionAttempts.delete(round.name);
+  } catch {
+    sessionAttempts.set(round.name,[entry,...(sessionAttempts.get(round.name) || [])].slice(0,100));
+  }
+}
 
 function show(screen) {
   for (const id of ["entry","quiz","finish"]) byId(id).hidden = id !== screen;
@@ -159,11 +236,11 @@ function shuffled(items) {
 
 function start(mixed) {
   const names = mixed ? Object.keys(bank) : [category];
-  if (!meetingDate.reportValidity()) return;
+  if (!selectedPlayer || !meetingDate.reportValidity()) return;
   const {set,monday} = meetingWeek(meetingDate.value);
   const questions = names.flatMap(name => bank[name].questions.slice(set*15,(set+1)*15).map(item => ({...item,category:name})));
   round = {mixed, key:mixed ? "All categories" : category, questions:shuffled(questions), index:0, score:0,
-    name:byId("player").value.trim() || "Agent", answered:false, monday, streak:0};
+    name:selectedPlayer, answered:false, monday, streak:0};
   show("quiz");
   renderQuestion();
   byId("encouragement").textContent = "🐯 Good luck, " + round.name + "!";
@@ -227,6 +304,7 @@ function answer(selected,correct,item) {
 }
 
 function finish() {
+  saveAttempt();
   show("finish");
   const total = round.questions.length;
   byId("final-score").textContent = round.name + " · " + round.key + " · " + round.score + " / " + total + " (" + Math.round(100*round.score/total) + "%)";
@@ -272,7 +350,7 @@ byId("next").addEventListener("click",() => {
   else renderQuestion();
 });
 byId("retry").addEventListener("click",() => start(round.mixed));
-for (const id of ["back","finish-back"]) byId(id).addEventListener("click",() => {show("entry");byId("player").focus();});
+for (const id of ["back","finish-back"]) byId(id).addEventListener("click",() => {show("entry");if (selectedPlayer) selectPlayer(selectedPlayer);playerNames.querySelector('[aria-pressed="true"]')?.focus();});
 </script>
 </body>
 </html>
