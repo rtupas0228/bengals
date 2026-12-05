@@ -37,6 +37,14 @@
 </section>
 <div class="row"><button id="start-category" type="submit" disabled>Start category</button><button type="button" id="mixed" class="secondary" disabled>Start all 60 weekly questions</button></div>
 </form>
+<details><summary>Join a live round</summary>
+<p>Open the host’s join link or enter the room code below. Tap your name in the live lobby to join and see your previous live scores.</p>
+<form id="live-join-form" action="https://bengals-quiz-room.rinalyntupas.chatgpt.site/" method="get">
+<label for="live-room-code">Room code</label>
+<input id="live-room-code" name="join" maxlength="8" pattern="[A-Fa-f0-9]{8}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="8-character code" required>
+<div class="row"><button type="submit">Open live lobby</button></div>
+</form>
+</details>
 <details><summary>Host a live round</summary><p>Open a category in Quiz Room to create a room and get a join code.</p><div id="host-links" class="row"></div><p class="muted">Read the prize announcement before starting. Use one live room’s final leaderboard to determine prizes and confirm any ties as a team.</p></details>
 </section>
 <section id="quiz" hidden>
