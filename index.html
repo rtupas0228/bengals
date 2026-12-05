@@ -7,11 +7,12 @@
 <style>
 :root{--orange:#fb4f14;--ink:#191919;--paper:#fff;--muted:#59534e;font:16px/1.5 system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;background:#141414;color:var(--ink);padding:22px 12px 48px}main{max-width:900px;margin:auto;background:var(--paper);border:3px solid var(--orange);border-radius:20px;overflow:hidden}header{background:#191919;color:white;padding:24px clamp(16px,5vw,38px);border-bottom:4px solid var(--orange)}header p{margin:0;color:#ff9a76;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:.82rem}h1{font-size:clamp(1.6rem,5vw,2.55rem);line-height:1.12;margin:6px 0 0}h2,h3,p{margin:0 0 12px}.content{padding:clamp(16px,5vw,36px)}[hidden]{display:none!important}nav{display:grid;grid-template-columns:repeat(4,1fr);background:#242424;gap:2px}nav button{border-radius:0;background:#242424;color:white;padding:11px 5px;font-size:.9rem}nav button[aria-pressed=true]{background:var(--orange);color:#151515}.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:12px}button,a.action{font:inherit;font-weight:750;border:1px solid transparent;cursor:pointer;border-radius:9px;padding:9px 13px;background:var(--orange);color:#151515;text-decoration:none}button.secondary,a.secondary{background:white;border-color:#d4cbc3;color:#292522}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #2a69ca;outline-offset:3px}label{display:block;font-weight:650;margin-top:14px}input{display:block;width:min(100%,390px);padding:9px;border:1px solid #aaa;border-radius:8px;font:inherit;margin-top:5px}.meta{color:var(--muted);font-weight:700;display:flex;justify-content:space-between;gap:12px}progress{width:100%;accent-color:#b13d15;margin:0 0 15px}.choice{display:block;width:100%;text-align:left;background:#f5f3f0;color:#181818;border:1px solid #d9d3cd;margin:8px 0;padding:13px 15px}.choice:not(:disabled):hover{background:#ffe8dc}.choice:disabled{opacity:1;cursor:default}.choice.correct{background:#dcf4e4;border-color:#348355}.choice.wrong{background:#fde6e1;border-color:#a53b2b}.rationale{background:#fff0e7;border-left:5px solid var(--orange);padding:14px;margin-top:14px}.rationale p:last-child{margin-bottom:0}.summary{font-size:1.3rem;font-weight:750}.results-list{padding-left:22px}.results-list li{margin:8px 0;overflow-wrap:anywhere}.muted{color:var(--muted)}details{margin-top:20px}summary{cursor:pointer;font-weight:750}@media(max-width:460px){nav{grid-template-columns:repeat(2,1fr)}}
+.sound-controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:13px}.sound-controls label{margin:0;display:flex;align-items:center;gap:8px}.sound-controls input{width:110px;margin:0;padding:0;accent-color:var(--orange)}.celebrate{animation:finish-pop .45s ease both}@keyframes finish-pop{50%{transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){.celebrate{animation:none}}
 </style>
 </head>
 <body>
 <main>
-<header><p>Bengals Arena</p><h1>Agent Troubleshooting MCQ</h1></header>
+<header><p>Bengals Arena</p><h1>Agent Troubleshooting MCQ</h1><div class="sound-controls"><button type="button" id="music-toggle" aria-pressed="false">Play music</button><label for="music-volume">Volume<input type="range" id="music-volume" min="0" max="100" value="35"></label></div></header>
 <nav id="tabs" aria-label="Quiz categories"></nav>
 <div class="content">
 <section id="entry">
@@ -56,6 +57,57 @@ const byId = id => document.getElementById(id);
 const bank = JSON.parse(byId("question-bank").textContent);
 const ranksKey = "bengals-weekly-arena-v1";
 const tabs = byId("tabs");
+const musicButton = document.getElementById("music-toggle");
+const musicVolume = document.getElementById("music-volume");
+let musicContext, musicGain, musicTimer;
+let beat = 0;
+const tune = [60,64,67,72,69,null,67,64,62,65,69,74,72,null,69,65];
+function updateVolume() {
+  if (musicGain) musicGain.gain.setTargetAtTime(Number(musicVolume.value)/100*.16,musicContext.currentTime,.03);
+}
+function playBeat() {
+  const note = tune[beat++ % tune.length];
+  if (note === null) return;
+  const now = musicContext.currentTime;
+  const tone = musicContext.createOscillator();
+  const envelope = musicContext.createGain();
+  tone.type = "sine";
+  tone.frequency.value = 440 * 2 ** ((note-69)/12);
+  envelope.gain.setValueAtTime(0,now);
+  envelope.gain.linearRampToValueAtTime(.65,now+.015);
+  envelope.gain.exponentialRampToValueAtTime(.001,now+.31);
+  tone.connect(envelope).connect(musicGain);
+  tone.start(now); tone.stop(now+.32);
+}
+musicVolume.addEventListener("input",updateVolume);
+musicButton.addEventListener("click",async () => {
+  if (musicTimer) {
+    clearInterval(musicTimer);
+    musicTimer = null;
+    musicButton.textContent = "Play music";
+    musicButton.setAttribute("aria-pressed","false");
+    return;
+  }
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio) { musicButton.textContent = "Music unavailable"; return; }
+  musicButton.disabled = true;
+  try {
+    if (!musicContext) {
+      musicContext = new Audio();
+      musicGain = musicContext.createGain();
+      musicGain.connect(musicContext.destination);
+    }
+    await musicContext.resume();
+    updateVolume();
+    playBeat();
+    musicTimer = setInterval(playBeat,350);
+    musicButton.textContent = "Pause music";
+    musicButton.setAttribute("aria-pressed","true");
+  } catch { musicButton.textContent = "Try music again"; }
+  finally { musicButton.disabled = false; }
+});
+
+
 const letters = "ABCD";
 let category = Object.keys(bank)[0];
 let round;
@@ -130,7 +182,7 @@ function start(mixed) {
     name:byId("player").value.trim() || "Agent", answered:false, monday, streak:0};
   show("quiz");
   renderQuestion();
-  byId("encouragement").textContent = "Good luck, " + round.name + "!";
+  byId("encouragement").textContent = "🐯 Good luck, " + round.name + "!";
   byId("encouragement").hidden = false;
 }
 
@@ -167,9 +219,9 @@ function answer(selected,correct,item) {
   const feedback = byId("encouragement");
   const answered = round.index+1;
   feedback.hidden = false;
-  feedback.textContent = round.streak >= 3 ? "Good job, Bengal! You’re on a " + round.streak + "-question streak."
-    : answered >= 3 && round.score/answered < .6 ? "You’re below the 60% practice benchmark. Read the rationale and keep going!"
-    : correct ? "Good job! Keep it up." : "You’ve got this. Use the rationale for the next question.";
+  feedback.textContent = round.streak >= 3 ?  "🎉 Good job, Bengal! You’re on a " + round.streak + "-question streak."
+    : answered >= 3 && round.score/answered < .6 ? "💪 You’re below the 60% practice benchmark. Read the rationale and keep going!"
+    : correct ? "😄 Good job! Keep it up." : "😕 That one was tricky. Use the rationale for the next question.";
   for (const button of byId("choices").children) {
     button.disabled = true;
     if (button.dataset.correct === "true") button.classList.add("correct");
@@ -215,7 +267,15 @@ function finish() {
     li.textContent = entry.name + " · " + entry.score + " / " + entry.total;
     return li;
   }));
-  byId("finish-title").textContent = round.score / total >= .8 ? "Good job, Bengals!" : "Round complete";
+  const others = [...best.entries()].filter(([key]) => key !== playerKey).map(([,entry]) => entry);
+  const rank = 1 + others.filter(entry => entry.score > record.score).length;
+  const tied = others.some(entry => entry.score === record.score);
+  const place = ["","1st","2nd","3rd"][rank] || "#" + rank;
+  const title = byId("finish-title");
+  title.classList.toggle("celebrate",rank <= 3);
+  title.textContent = rank <= 3
+    ? ["","🏆","🥈","🥉"][rank]+" Congratulations, "+round.name+"! "+(tied ? "Tied for " : "")+place+" on this browser."
+    : "👏 Good effort, "+round.name+"! "+(tied ? "Tied for " : "")+place+" on this browser.";
   byId("finish-title").focus();
 }
 
@@ -232,4 +292,3 @@ for (const id of ["back","finish-back"]) byId(id).addEventListener("click",() =>
 </script>
 </body>
 </html>
-
